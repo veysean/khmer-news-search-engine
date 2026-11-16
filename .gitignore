@@ -218,3 +218,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local datasets
+data/raw/
+data/processed/
+
+# Model files and embeddings
+models/
+embeddings/
+artifacts/
+
+# Logs
+*.log

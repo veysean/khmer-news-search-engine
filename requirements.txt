@@ -1,0 +1,26 @@
+
+# Web crawling
+requests
+beautifulsoup4
+lxml
+
+# Data processing
+pandas
+numpy
+
+# Khmer NLP
+khmer-nltk==1.6
+
+# Information retrieval
+rank-bm25
+scikit-learn
+
+# Dense retrieval
+sentence-transformers
+
+# Demo
+streamlit
+
+# Utilities and testing
+tqdm
+pytest
