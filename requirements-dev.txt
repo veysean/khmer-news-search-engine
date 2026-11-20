@@ -1,0 +1,4 @@
+# Lint and tests. CI's schema job installs only this file.
+pytest==9.2.0
+ruff==0.17.6
+jsonschema==4.26.0

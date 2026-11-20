@@ -1,0 +1,16 @@
+# Tool settings only (this project is not installed as a package; run modules with `python -m`).
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+markers = [
+    "slow: needs khmer-nltk models, LaBSE or the full corpus; skipped in CI (-m 'not slow')",
+]

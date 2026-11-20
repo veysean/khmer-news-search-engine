@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "article_schema.json",
+  "title": "Raw crawled article (one JSON Lines record)",
+  "description": "Every site's crawler outputs exactly these 11 fields. Missing values are null, never \"\". See docs/data_dictionary.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "doc_id",
+    "url",
+    "source_site",
+    "title",
+    "body",
+    "author",
+    "published_date",
+    "category",
+    "outlinks",
+    "crawled_at",
+    "crawled_by"
+  ],
+  "properties": {
+    "doc_id": {
+      "description": "Site prefix + the site's own article id, e.g. dap_123456.",
+      "type": "string",
+      "pattern": "^(kt|dap|cen|ks)_[A-Za-z0-9][A-Za-z0-9_-]*$"
+    },
+    "url": {
+      "description": "Normalized article URL (crawler.core.utils.normalize_url).",
+      "type": "string",
+      "pattern": "^https?://\\S+$"
+    },
+    "source_site": {
+      "type": "string",
+      "enum": ["kampucheathmey", "dapnews", "cen", "kohsantepheap"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "body": {
+      "description": "Article text only, paragraphs joined by \\n, not cleaned.",
+      "type": "string",
+      "minLength": 1
+    },
+    "author": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
+    "published_date": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "category": {
+      "description": "Slug of the listing page the article was found on (not the article URL's section).",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$"
+    },
+    "outlinks": {
+      "description": "Same-site article URLs linked from the page (normalized, no duplicates). Empty list if none.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^https?://\\S+$"
+      }
+    },
+    "crawled_at": {
+      "description": "ISO 8601 timestamp with timezone, e.g. 2026-11-20T14:03:00+07:00.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "crawled_by": {
+      "type": "string",
+      "enum": ["Sonika", "Veysean", "Sivmey", "Gechty"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"source_site": {"const": "kampucheathmey"}}},
+      "then": {"properties": {"doc_id": {"pattern": "^kt_"}}}
+    },
+    {
+      "if": {"properties": {"source_site": {"const": "dapnews"}}},
+      "then": {"properties": {"doc_id": {"pattern": "^dap_"}}}
+    },
+    {
+      "if": {"properties": {"source_site": {"const": "cen"}}},
+      "then": {"properties": {"doc_id": {"pattern": "^cen_"}}}
+    },
+    {
+      "if": {"properties": {"source_site": {"const": "kohsantepheap"}}},
+      "then": {"properties": {"doc_id": {"pattern": "^ks_"}}}
+    }
+  ]
+}
