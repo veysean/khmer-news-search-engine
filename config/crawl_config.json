@@ -1,0 +1,8 @@
+{
+  "user_agent": "KhmerNewsSearchBot/0.1 (student IR course project)",
+  "min_delay_seconds": 2.0,
+  "timeout_seconds": 20,
+  "max_retries": 3,
+  "max_listing_pages": 300,
+  "test_articles": 10
+}

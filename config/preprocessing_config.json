@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "unicode_normalization": "NFC",
+  "zero_width": {
+    "chars": ["", "", "", "", ""],
+    "replace_with": ""
+  },
+  "map_khmer_digits": true,
+  "lowercase_latin": true,
+  "remove_punctuation": true,
+  "punctuation": "។៕៖៘៙៚!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~«»“”‘’…–—•·",
+  "remove_stopwords": true,
+  "stopwords_file": "preprocessing/stopwords_km.txt",
+  "tokenizers": {
+    "whitespace": {},
+    "khmernltk": {"package": "khmer-nltk", "version": "1.6"}
+  },
+  "bm25": {"k1": 1.2, "b": 0.75},
+  "near_dup": {"shingle_size": 5, "jaccard_threshold": 0.8}
+}
