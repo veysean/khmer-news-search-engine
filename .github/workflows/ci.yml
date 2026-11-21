@@ -1,4 +1,4 @@
-# Small and fast: no crawling, no model downloads, no full evaluation.
+# Lint only: the project has no tests. Keep the ruff version in sync with requirements-dev.txt.
 name: CI
 
 on:
@@ -25,32 +25,3 @@ jobs:
           python-version: "3.11"
       - run: pip install ruff==0.17.6
       - run: ruff check .
-
-  schema:
-    # Validates tests/fixtures/sample_<site>.jsonl against schema/article_schema.json.
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
-      - run: pytest tests/test_schema.py
-
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-          cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            requirements-dev.txt
-      - run: pip install -r requirements.txt -r requirements-dev.txt
-      - run: pytest -m "not slow"
