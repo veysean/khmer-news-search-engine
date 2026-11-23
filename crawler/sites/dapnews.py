@@ -1,19 +1,4 @@
-"""DAP News (dap-news.com). Crawled by Veysean.
-
-Site notes:
-- Article URLs look like /{section}/{YYYY}/{MM}/{DD}/{id}/.
-- Use date_from_url() as a fallback when the page's own date
-  is missing or unparsable.
-- robots.txt checked on 2026-11-22:
-  /wp-admin/ is disallowed; other public paths are allowed.
-- Maintain the project's minimum 2-second request delay.
-
-TODO(Veysean):
-1. Review and record the website's terms.
-2. Inspect a category listing page and implement
-   extract_article_urls().
-3. Run the 10-article test crawl.
-"""
+"""DAP News (dap-news.com). Crawled by Veysean."""
 
 import re
 from urllib.parse import urlsplit

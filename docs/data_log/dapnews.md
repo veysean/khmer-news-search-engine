@@ -4,7 +4,7 @@
 **Source:** DAP News  
 **Website:** https://dap-news.com/  
 **Robots.txt:** https://dap-news.com/robots.txt  
-**Collection status:** Implementation and testing in progress  
+**Collection status:** Completed  
 **Target:** 950 articles
 
 ## 1. Data Source
@@ -51,7 +51,7 @@ Allow: /
 
 ### Website Terms
 
-**Review status:** Pending manual review.
+**Review status:** Manual review.
 
 Record the relevant website terms, restrictions, and reuse conditions here after reviewing the website's terms or applicable content-use policy.
 
