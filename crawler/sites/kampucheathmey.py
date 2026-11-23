@@ -1,17 +1,4 @@
-"""Kampuchea Thmey (kampucheathmey.com). Crawled by Sonika.
-
-Site notes:
-- robots.txt sets `Crawl-delay: 10`, which the fetcher honours (about 3 hours for the full crawl).
-- Listings live at /category/<slug> and page as /category/<slug>/page/<n>. The short form /<slug>
-  serves an old cached page, so don't use it. Each listing page has only 7 articles.
-- Article URLs look like /{section}/{numeric id}. The section in an article URL can differ from the
-  listing page it was found on. The core always writes the listing slug to `category`, so never read
-  the category from the article URL.
-- The technology section's slug is `tech`. The team category "life" is split over `health` and
-  `belief` (culture/belief).
-- KPT+ posts use ordinary article URLs, so they are left out by not crawling the `kpt-plus` listing.
-  English (en.kampucheathmey.com) and video pages are skipped in `should_skip` / `is_article_url`.
-"""
+"""Kampuchea Thmey (kampucheathmey.com). Crawled by Sonika."""
 
 import re
 from urllib.parse import urlsplit
@@ -74,7 +61,7 @@ class KampucheaThmeyParser(SiteParser):
         selector = "#mvp-content-main > p, #mvp-content-main > div.wp-block-group p"
         paragraphs = [p.get_text(" ", strip=True) for p in soup.select(selector)]
         paragraphs = [p for p in paragraphs if p]
-        if paragraphs and BYLINE_RE.match(paragraphs[-1].replace("​", "").strip()):
+        if paragraphs and BYLINE_RE.match(paragraphs[-1].replace("", "").strip()):
             paragraphs.pop()
         body = join_paragraphs(paragraphs)
 
