@@ -2,8 +2,10 @@
   "version": 1,
   "unicode_normalization": "NFC",
   "zero_width": {
-    "chars": ["", "", "", "", ""],
-    "replace_with": ""
+    "_comment": "Invisible format characters ZWSP, ZWNJ, ZWJ, WJ, BOM, LRM, RLM. Each is replaced with replace_with unless replace_overrides maps that character to its own replacement (e.g. map U+200B to a single space to turn ZWSP into a space). Stage 2 raw-data diagnostic: all are removed. ZWSP often splits words and numbers (Spain written as 3 syllables, 24 written as 2 + 4), khmer-nltk ignores it, and a space would inflate whitespace tokens for two sources only. NBSP is not listed: normalize() turns it into a space.",
+    "chars": ["\u200b", "\u200c", "\u200d", "\u2060", "\ufeff", "\u200e", "\u200f"],
+    "replace_with": "",
+    "replace_overrides": {}
   },
   "map_khmer_digits": true,
   "lowercase_latin": true,
