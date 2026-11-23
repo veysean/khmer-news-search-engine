@@ -1,16 +1,4 @@
-"""Koh Santepheap (kohsantepheapdaily.com.kh). Crawled by Gechty.
-
-Site notes (checked 2026-11-22, details in docs/data_log/kohsantepheap.md):
-- The HTML category page shows a fixed, hand-picked set of ~22 posts: /page/N and ?paged=N return
-  the same posts, and "load more" is a POST to admin-ajax.php (GET ignores `paged`). The REST API
-  ignores its category filter. The category RSS feed does page with GET (?paged=N), so listings
-  use the feed. It gives 1 post per page, so the crawl makes ~2 requests per article.
-- The article page shows a province, not the topic. The core sets category = listing slug,
-  so never read the topic from the article.
-- life-social is a mixed section (every post on the site is tagged with it), so the "life"
-  category uses the health listing instead (team decision, see the data log).
-- Skip /sponsor/ pages and the mixed important-news section.
-"""
+"""Koh Santepheap (kohsantepheapdaily.com.kh). Crawled by Gechty."""
 
 import re
 from urllib.parse import urlsplit
