@@ -1,20 +1,4 @@
-"""CEN (cen.com.kh). Crawled by Sivmey.
-
-Site notes:
-- No sport section: 150 per category for the other 5 categories.
-- Plus ~150 International/National articles that are only reachable through search;
-  their category is the search listing's slug.
-
-TODO(Sivmey):
-1. Read robots.txt and the terms by hand; record both in data_log.md.
-   Check that the search pages are allowed by robots.txt.
-2. Fill `listings`: real listing URLs, and `slug` = the listing's slug in the site URL (lowercase).
-   For the search-only listings, url = the search results URL.
-   A category may be split over several listings as long as the quotas add up.
-3. Implement the 5 methods below. Save one listing page and one article page from your browser
-   and work out the CSS selectors offline.
-4. python -m crawler.run_crawl --site cen --by Sivmey --test 10
-"""
+"""CEN (cen.com.kh). Crawled by Sivmey."""
 
 import re
 from urllib.parse import urlsplit
