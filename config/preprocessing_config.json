@@ -18,5 +18,10 @@
     "khmernltk": {"package": "khmer-nltk", "version": "1.6"}
   },
   "bm25": {"k1": 1.2, "b": 0.75},
+  "exact_dup": {
+    "_comment": "Used by preprocessing.clean.build_corpus. Two articles are duplicates when these fields are identical after normalization; ignore_whitespace compares them with all spaces and line breaks removed (Khmer spacing is inconsistent). The first record read is kept. Records with the same url are always duplicates.",
+    "fields": ["body_clean"],
+    "ignore_whitespace": true
+  },
   "near_dup": {"shingle_size": 5, "jaccard_threshold": 0.8}
 }
