@@ -221,7 +221,7 @@ khmer-news-search-engine/
 │   └── runs/                # Ranked results per method
 ├── docs/
 │   └── data_dictionary.md   # Field definitions and file formats
-├── .github/workflows/ci.yml # Lint check on every pull request
+├── .github/workflows/ci.yml # Lint, format check and tests on every pull request
 ├── requirements.txt         # Pinned runtime dependencies
 ├── requirements-dev.txt     # Development tools (ruff, pytest, jsonschema)
 └── pyproject.toml           # Tool settings (ruff, pytest)
@@ -248,7 +248,7 @@ Each issue lists the only files it may change, so pull requests do not conflict.
 
 1. Create a branch from `main` named `<issue number>-<short-name>`.
 2. Commit only the files listed in the issue.
-3. Before pushing, run `ruff check .` and `ruff format .` (the lint check is the only CI step).
+3. Before pushing, run `ruff check .`, `ruff format .` and `pytest -m "not slow"` (CI runs the same checks).
 4. Open a pull request whose description starts with `Closes #<issue number>`. A reviewer is chosen when
    the task is done; the pull request is merged after approval and a green CI run.
 
