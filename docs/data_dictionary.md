@@ -21,3 +21,18 @@ Check a file with `python -m schema.validate <file>`.
 | `outlinks` | list of strings | same-site article URLs on the page, normalized, unique, without the page itself | `[]` |
 | `crawled_at` | string | ISO 8601 with timezone | `2026-11-20T14:03:00+07:00` |
 | `crawled_by` | string | `Sonika` \| `Veysean` \| `Sivmey` \| `Gechty` | `Veysean` |
+
+## Tokenized corpus: `data/processed/corpus_v1_tokens.jsonl` and `corpus_v1_tokens_nostop.jsonl`
+
+Built by `python -m preprocessing.tokenize_corpus` from `corpus_v1.jsonl`; same records, same order.
+Each article is analyzed as `title + "\n" + body_clean`.
+
+| File | Tokens |
+|---|---|
+| `corpus_v1_tokens.jsonl` | normalized, tokenized, punctuation removed |
+| `corpus_v1_tokens_nostop.jsonl` | the same, Khmer and English stop words removed (= `analyze()`, used for indexing) |
+
+| Field | Type | Rule |
+|---|---|---|
+| `doc_id`, `url`, `source_site`, `title`, `author`, `published_date` | | copied from `corpus_v1.jsonl` |
+| `tokens` | list of strings | khmer-nltk 1.6 `word_tokenize` |

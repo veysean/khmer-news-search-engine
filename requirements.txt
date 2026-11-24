@@ -19,6 +19,9 @@ scipy==1.17.1
 scikit-learn==1.9.1
 networkx==3.6.1
 
+# Plots (preprocessing.token_stats)
+matplotlib==3.11.2
+
 # Demo app
 streamlit==1.67.0
 

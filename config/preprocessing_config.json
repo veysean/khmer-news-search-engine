@@ -13,8 +13,8 @@
   "punctuation": "។៕៖៘៙៚!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~«»“”‘’…–—•·",
   "remove_stopwords": true,
   "stopwords_file": "preprocessing/stopwords_km.txt",
+  "stopwords_en_file": "preprocessing/stopwords_en.txt",
   "tokenizers": {
-    "whitespace": {},
     "khmernltk": {"package": "khmer-nltk", "version": "1.6"}
   },
   "bm25": {"k1": 1.2, "b": 0.75},

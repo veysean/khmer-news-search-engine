@@ -1,46 +1,89 @@
-"""The two tokenizations compared in the project, and the full analyzer used for indexing and queries.
+"""khmer-nltk tokenizer and analyze(), used for both documents and queries.
 
-    analyze(text, "whitespace")  # normalize -> split on whitespace -> drop punctuation/stop words
-    analyze(text, "khmernltk")   # normalize -> khmer-nltk word_tokenize -> drop punctuation/stop words
-
-Documents and queries MUST go through the same analyze() call, or nothing will match.
-(Named tokenization.py, not tokenize.py, so it never shadows Python's stdlib `tokenize`.)
-Specified by tests/test_preprocessing.py.
+    analyze(text)  # normalize -> khmer-nltk word_tokenize -> drop punctuation -> drop stop words
 """
 
 from collections.abc import Callable
+from functools import cache
+from pathlib import Path
 
-TOKENIZER_NAMES = ("whitespace", "khmernltk")
+from common.paths import ROOT
+from preprocessing.config import load_config, load_stopwords
+from preprocessing.normalize import normalize
 
-
-def whitespace_tokenize(text: str) -> list[str]:
-    """Split on any run of whitespace."""
-    raise NotImplementedError("TODO: whitespace tokenizer")
+TOKENIZER_NAMES = ("khmernltk",)
+STEP_NAMES = ("tokens", "no_punct", "no_stopwords")
 
 
 def khmernltk_tokenize(text: str) -> list[str]:
-    """khmer-nltk word_tokenize (version pinned in requirements.txt), without whitespace tokens.
+    """khmer-nltk word_tokenize, without whitespace tokens.
 
-    Import khmernltk inside this function: it is slow to load and CI never calls it.
+    Newlines become spaces first: khmer-nltk deletes "\\n", which would glue words ("cup\\nfifa" -> "cupfifa").
     """
-    raise NotImplementedError("TODO: from khmernltk import word_tokenize")
+    from khmernltk import word_tokenize
+
+    text = " ".join(text.split("\n"))
+    if not text.strip():
+        return []
+    return [token for token in word_tokenize(text) if token.strip()]
 
 
 def get_tokenizer(name: str) -> Callable[[str], list[str]]:
-    tokenizers = {"whitespace": whitespace_tokenize, "khmernltk": khmernltk_tokenize}
+    tokenizers = {"khmernltk": khmernltk_tokenize}
     if name not in tokenizers:
         raise ValueError(f"unknown tokenizer {name!r}, expected one of {TOKENIZER_NAMES}")
     return tokenizers[name]
 
 
+def _config(config: dict | None) -> dict:
+    return load_config() if config is None else config
+
+
 def is_punctuation(token: str, config: dict | None = None) -> bool:
     """True if every character of the token is in config["punctuation"] (or is whitespace)."""
-    raise NotImplementedError("TODO: punctuation check")
+    punctuation = _config(config)["punctuation"]
+    return all(ch in punctuation or ch.isspace() for ch in token)
 
 
-def analyze(text: str, tokenizer: str, config: dict | None = None) -> list[str]:
-    """normalize -> tokenize -> drop punctuation tokens -> drop stop words (per config switches).
+def strip_punctuation(token: str, config: dict | None = None) -> str:
+    """Remove punctuation from both ends of a token ("2026។" -> "2026"); inner punctuation is kept."""
+    return token.strip(_config(config)["punctuation"]).strip()
 
-    Use preprocessing.config.load_config() / load_stopwords() when `config` is None.
-    """
-    raise NotImplementedError("TODO: full analyzer pipeline")
+
+@cache
+def _stopwords_from(paths: tuple[str, ...]) -> frozenset[str]:
+    return frozenset().union(*(load_stopwords(Path(p)) for p in paths))
+
+
+def stopwords(config: dict | None = None) -> frozenset[str]:
+    """Khmer and English stop words (config["stopwords_file"], config["stopwords_en_file"])."""
+    config = _config(config)
+    keys = ("stopwords_file", "stopwords_en_file")
+    return _stopwords_from(tuple(str(ROOT / config[key]) for key in keys if config.get(key)))
+
+
+def filter_tokens(tokens: list[str], config: dict | None = None) -> dict[str, list[str]]:
+    """Tokens after each step in STEP_NAMES; a step switched off in the config keeps the previous tokens."""
+    config = _config(config)
+
+    no_punct = tokens
+    if config.get("remove_punctuation", False):
+        no_punct = [t for t in (strip_punctuation(token, config) for token in tokens) if t]
+
+    no_stopwords = no_punct
+    if config.get("remove_stopwords", False):
+        stop = stopwords(config)
+        no_stopwords = [token for token in no_punct if token not in stop]
+
+    return {"tokens": tokens, "no_punct": no_punct, "no_stopwords": no_stopwords}
+
+
+def analyze_steps(text: str, tokenizer: str = "khmernltk", config: dict | None = None) -> dict[str, list[str]]:
+    """normalize + tokenize, then filter_tokens()."""
+    config = _config(config)
+    return filter_tokens(get_tokenizer(tokenizer)(normalize(text, config)), config)
+
+
+def analyze(text: str, tokenizer: str = "khmernltk", config: dict | None = None) -> list[str]:
+    """normalize -> tokenize -> drop punctuation -> drop stop words (per config switches)."""
+    return analyze_steps(text, tokenizer, config)["no_stopwords"]

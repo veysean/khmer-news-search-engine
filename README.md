@@ -160,6 +160,11 @@ python -m schema.validate data/raw/raw_cen.jsonl
 # 3. Clean, deduplicate and build the corpus -> data/processed/corpus_v1.jsonl    (#8)
 python -m preprocessing.clean
 
+#    Tokenize with khmer-nltk -> data/processed/corpus_v1_tokens.jsonl (+ _nostop.jsonl)
+python -m preprocessing.tokenize_corpus
+#    Token statistics and plots -> docs/data_log/tokenization_eda.md, docs/figures/tokenization/
+python -m preprocessing.token_stats
+
 # 4. Build one inverted index per tokenization -> data/index/<tokenizer>.json      (#14)
 python -m indexing.build_index
 
@@ -193,10 +198,13 @@ khmer-news-search-engine/
 │   └── validate.py          # Checks a JSON Lines file against the schema
 ├── preprocessing/
 │   ├── normalize.py         # Unicode, zero-width characters, Khmer digits
-│   ├── tokenization.py      # Whitespace and khmer-nltk tokenizers, analyze()
+│   ├── tokenization.py      # khmer-nltk tokenizer, analyze()
 │   ├── clean.py             # Boilerplate removal and corpus builder
+│   ├── tokenize_corpus.py   # Tokenized corpus, with and without stop words
+│   ├── token_stats.py       # Token statistics and plots
 │   ├── dedup.py             # Exact and near-duplicate detection (planned, #8)
-│   └── stopwords_km.txt     # Khmer stop words (planned, #8)
+│   ├── stopwords_km.txt     # Khmer stop words (KSW core list, checked on the corpus)
+│   └── stopwords_en.txt     # English stop words (NLTK)
 ├── indexing/
 │   ├── inverted_index.py    # Positional inverted index
 │   ├── boolean_search.py    # AND / OR / NOT / parentheses
