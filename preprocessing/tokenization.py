@@ -1,6 +1,6 @@
 """khmer-nltk tokenizer and analyze(), used for both documents and queries.
 
-    analyze(text)  # normalize -> khmer-nltk word_tokenize -> drop punctuation -> drop stop words
+analyze(text)  # normalize -> khmer-nltk word_tokenize -> drop punctuation -> drop stop words
 """
 
 from collections.abc import Callable

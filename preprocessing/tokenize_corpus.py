@@ -1,9 +1,9 @@
 """Tokenize corpus_v1 with khmer-nltk; save the tokens with and without stop words.
 
-    python -m preprocessing.tokenize_corpus
+python -m preprocessing.tokenize_corpus
 
-    data/processed/corpus_v1_tokens.jsonl          normalized, tokenized, punctuation removed
-    data/processed/corpus_v1_tokens_nostop.jsonl   same, stop words removed (= analyze())
+data/processed/corpus_v1_tokens.jsonl          normalized, tokenized, punctuation removed
+data/processed/corpus_v1_tokens_nostop.jsonl   same, stop words removed (= analyze())
 """
 
 import argparse
