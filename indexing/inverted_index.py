@@ -5,6 +5,7 @@ all read from this class, so keep the public methods below stable.
 Specified by tests/test_index.py.
 """
 
+import bisect
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -43,7 +44,7 @@ class InvertedIndex:
         self._doc_len[doc_id] = len(tokens)
 
         # Collect each term's positions
-        term_positions = {}
+        term_positions: dict[str, list[int]] = {}
 
         for position, term in enumerate(tokens):
             if term not in term_positions:
@@ -59,24 +60,27 @@ class InvertedIndex:
                 positions=tuple(positions),
             )
 
-            # Add the posting to the index
-            if term not in self._postings:
-                self._postings[term] = []
-
-            self._postings[term].append(posting)
-
-            # Sort postings for this term only
-            self._postings[term].sort(key=lambda p: p.doc_id)
+            # Keep postings sorted by doc_id without re-sorting the whole list:
+            # append when doc_ids arrive in order (the usual case), otherwise insert in place.
+            lst = self._postings.setdefault(term, [])
+            if not lst or lst[-1].doc_id < doc_id:
+                lst.append(posting)
+            else:
+                bisect.insort(lst, posting, key=lambda p: p.doc_id)
 
     def postings(self, term: str) -> list[Posting]:
-        """Postings of `term` sorted by doc_id; [] for unknown terms."""
-        return self._postings.get(term, [])
+        """Postings of `term` sorted by doc_id; [] for unknown terms.
+
+        Returns a copy, so callers may modify the list without changing the index.
+        """
+        return list(self._postings.get(term, ()))
 
     def df(self, term: str) -> int:
         """Number of documents containing `term`."""
-        return len(self.postings(term))
+        return len(self._postings.get(term, ()))
 
     def doc_len(self, doc_id: str) -> int:
+        """Number of tokens in `doc_id`; 0 for unknown doc_ids."""
         return self._doc_len.get(doc_id, 0)
 
     @property
@@ -122,7 +126,7 @@ class InvertedIndex:
         path.parent.mkdir(parents=True, exist_ok=True)
 
         with path.open("w", encoding="utf-8") as file:
-            json.dump(data, file, ensure_ascii=False, indent=2)
+            json.dump(data, file, ensure_ascii=False, separators=(",", ":"))
 
     @classmethod
     def load(cls, path: str | Path) -> "InvertedIndex":
