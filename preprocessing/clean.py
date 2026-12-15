@@ -24,7 +24,16 @@ from preprocessing.normalize import normalize, normalize_author
 from schema.validate import validate_record
 
 # Fields of a corpus_v1 record, in this order. remove the category filed.
-CORPUS_FIELDS: tuple[str, ...] = ("doc_id", "url", "source_site", "title","body", "body_clean", "author", "published_date")
+CORPUS_FIELDS: tuple[str, ...] = (
+    "doc_id",
+    "url",
+    "source_site",
+    "title",
+    "body",
+    "body_clean",
+    "author",
+    "published_date",
+)
 
 
 def clean_body(body: str, config: dict | None = None) -> str:
