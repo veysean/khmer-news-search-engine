@@ -1,6 +1,6 @@
+from math import log10, sqrt
 
 import pytest
-from math import log10, sqrt
 
 from indexing.inverted_index import InvertedIndex
 from retrieval.tfidf import TfidfRetriever
@@ -27,9 +27,7 @@ def test_document_norms(retriever):
 
     idf = log10(3 / 2)
 
-    expected_doc_01 = sqrt(
-        ((1 + log10(2)) * idf) ** 2 + idf ** 2
-    )
+    expected_doc_01 = sqrt(((1 + log10(2)) * idf) ** 2 + idf**2)
     expected_doc_02 = idf
     expected_doc_03 = (1 + log10(3)) * idf
 
@@ -61,11 +59,9 @@ def test_cosine_similarity_score(retriever):
     apple_weight = 1 + log10(2)
 
     query_norm = sqrt(2) * idf
-    doc_norm = sqrt(apple_weight ** 2 + 1) * idf
+    doc_norm = sqrt(apple_weight**2 + 1) * idf
 
-    expected_score = (
-        (apple_weight + 1) * idf ** 2
-    ) / (query_norm * doc_norm)
+    expected_score = ((apple_weight + 1) * idf**2) / (query_norm * doc_norm)
 
     assert results[0][1] == pytest.approx(expected_score)
 
@@ -103,7 +99,7 @@ def test_scores_between_zero_and_one(retriever):
 
     results = retriever.search(["apple", "banana"])
 
-    for doc_id, score in results:
+    for _doc_id, score in results:
         assert 0 <= score <= 1
 
 
