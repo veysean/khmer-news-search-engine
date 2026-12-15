@@ -1,16 +1,12 @@
 """Build data/processed/corpus_v1.jsonl from the 4 raw crawl files.
-
     python -m preprocessing.clean
 
 The raw files are read one after another (never merged into a new file, never modified). For each record:
   1. validate the original record (schema.validate); invalid records are dropped and reported, never fixed
   2. normalize: title -> normalize(), author -> normalize_author(), body -> clean_body() as body_clean
-  3. (minimum body length: not applied yet)
-  4. remove exact duplicates across all sources (config["exact_dup"]): same url, or same content key.
+  3. remove exact duplicates across all sources (config["exact_dup"]): same url, or same content key.
      The first record read is kept, so the result follows the file order in SOURCE_SITES.
-  5. keep only CORPUS_FIELDS and write one unified corpus
-
-Tokenization and stop-word removal are NOT done here: indexing and queries use preprocessing.tokenization.analyze().
+  4. keep only CORPUS_FIELDS and write one unified corpus
 """
 
 import argparse
@@ -27,15 +23,11 @@ from preprocessing.config import load_config
 from preprocessing.normalize import normalize, normalize_author
 from schema.validate import validate_record
 
-# Fields of a corpus_v1 record, in this order. Text fields hold the normalized text only; category is excluded.
-CORPUS_FIELDS: tuple[str, ...] = ("doc_id", "url", "source_site", "title", "body_clean", "author", "published_date")
+# Fields of a corpus_v1 record, in this order. remove the category filed.
+CORPUS_FIELDS: tuple[str, ...] = ("doc_id", "url", "source_site", "title","body", "body_clean", "author", "published_date")
 
 
 def clean_body(body: str, config: dict | None = None) -> str:
-    """Normalized article text, paragraphs separated by \\n, NOT tokenized.
-
-    TODO: remove boilerplate lines (share buttons, "read more", photo credits...) once the team agrees on them.
-    """
     return normalize(body, config)
 
 
@@ -86,8 +78,6 @@ def build_corpus(raw_paths: list[Path], out_path: Path, config: dict | None = No
             continue
 
         doc = normalize_record(record, config)
-        # TODO (agreed, not applied yet): drop the record if len(doc["body_clean"]) < 200
-
         url = normalize_url(doc["url"]) or doc["url"]
         key = content_key(doc, settings)
         if url in seen_url:
