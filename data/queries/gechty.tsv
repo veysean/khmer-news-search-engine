@@ -1,0 +1,14 @@
+qid	query	set	category	intent
+ge-01	រដ្ឋសភា	test	politics	Articles about Cambodia's National Assembly, including parliamentary sessions, legislative activities, voting, and the approval or amendment of laws.
+ge-02	អាស៊ាន	test	politics	Articles about ASEAN diplomatic summits, regional cooperation, political discussions, and decisions involving Cambodia and ASEAN member states.
+ge-03	ការវិនិយោគ	test	economy	Articles about investment in Cambodia, including domestic and foreign investors, investment projects, approved capital, and business opportunities.
+ge-04	ស្វាយចន្ទី	test	economy	Articles about Cambodia's cashew industry, including cashew cultivation, processing, production, and exports.
+ge-05	បវរកញ្ញា	test	entertainment	Articles about beauty pageants involving Cambodian contestants, including competitions, international titles, preparations, and achievements.
+ge-06	របាំបុរាណ	test	entertainment	Articles about traditional Cambodian dance, including classical dance performances, dancers, cultural preservation, and related events.
+ge-07	បាល់ទះ	test	sport	Articles about volleyball competitions, Cambodian volleyball teams and players, tournament results, and achievements.
+ge-08	រត់ប្រណាំង	test	sport	Articles about running competitions and running events in Cambodia, including marathon events, participating athletes, and race results.
+ge-09	5G	test	technology	Articles about 5G telecommunications technology, including network deployment, service availability, development, and applications.
+ge-10	គ្រោះថ្នាក់ចរាចរណ៍	test	life	Articles about road traffic accidents, including accident reports, causes, casualties, legal responses, and traffic safety.
+ge-11	រថយន្តអគ្គិសនី	pilot	technology	Articles about electric vehicles, including manufacturing, adoption, market development, and electric vehicle technology.
+ge-12	រ៉ូបូត	pilot	technology	Articles about robotics technology, including robot development, robotics competitions, applications, and technological innovation.
+ge-13	បឹងទន្លេសាប	pilot	life	Articles about Tonle Sap Lake, including fishing activities, surrounding communities, water resources, and environmental or agricultural development.
