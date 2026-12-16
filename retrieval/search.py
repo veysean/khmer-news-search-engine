@@ -13,6 +13,7 @@ from common.jsonl import read_jsonl
 from common.paths import CORPUS_PATH, INDEX_DIR
 from indexing.boolean_search import boolean_search
 from indexing.inverted_index import InvertedIndex
+from preprocessing.config import load_config
 from preprocessing.tokenization import analyze
 from retrieval.bm25 import BM25Retriever
 from retrieval.tfidf import TfidfRetriever
@@ -32,7 +33,9 @@ class SearchEngine:
     @cache  # noqa: B019
     def _retriever(self, method: str, tokenizer: str) -> TfidfRetriever | BM25Retriever:
         index = self.index(tokenizer)
-        return TfidfRetriever(index) if method == "tfidf" else BM25Retriever(index)
+        if method == "tfidf":
+            return TfidfRetriever(index)
+        return BM25Retriever(index, **load_config()["bm25"])  # k1, b tuned in #31
 
     def rank(self, query: str, method: str, tokenizer: str, k: int = 10) -> list[tuple[str, float]]:
         """(doc_id, score) pairs. Boolean results are unranked: newest first (undated last), score 1.0."""
