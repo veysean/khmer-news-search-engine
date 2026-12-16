@@ -1,14 +1,14 @@
 qid	query	set	category	intent
-ve-01	ជម្លោះព្រំដែនកម្ពុជា ថៃ	test	politics	Articles about the Cambodia–Thailand border dispute, including armed clashes, ceasefire arrangements and bilateral or international negotiations.
-ve-02	តម្លៃប្រេងឥន្ធនៈ	test	economy	Articles reporting changes in fuel or crude oil prices in Cambodia or on world markets, and their economic effects.
+ve-01	រក្សាសន្តិភាព អង្គការសហប្រជាជាតិ	test	politics	Articles about Cambodian troops serving in United Nations peacekeeping missions: deployments, training, anniversaries or international recognition.
+ve-02	តម្លៃមាស	test	economy	Articles reporting changes in gold prices in Cambodia or on world markets, and the reasons behind them.
 ve-03	ជម្រើសជាតិកម្ពុជា ASEAN Cup	test	sport	Articles about the Cambodian national football team's preparation, matches or results in the FIFA ASEAN Cup.
-ve-04	បញ្ញាសិប្បនិម្មិត	test	technology	Articles about artificial intelligence: its technology, applications, companies, regulation or impact on society.
+ve-04	ផ្កាយរណប	test	technology	Articles about satellites: launches, satellite internet services or national satellite and space programmes.
 ve-05	ភាពយន្តខ្មែរ	test	entertainment	Articles about Cambodian films: productions, releases, screenings, film festivals or the Khmer film industry.
 ve-06	រោគសញ្ញាជំងឺតម្រងនោម	test	health	Articles describing the symptoms, causes, risks or prevention of kidney disease.
 ve-07	អាជ្ញាធរអប្សរា ជួសជុលប្រាសាទ	test	belief	Articles about the APSARA National Authority's conservation, restoration or repair work on ancient temples in the Angkor area.
 ve-08	សង្គ្រាម អ៊ីស្រាអែល ហាម៉ាស់	test	world	Articles about the armed conflict between Israel and Hamas in Gaza, including attacks, casualties and ceasefire efforts.
 ve-09	ឃាតកម្ម លឹម គឹមយ៉ា	test	national	Articles about the killing of Lim Kimya and the investigation, arrests, warrants or court proceedings that followed.
 ve-10	វិធីកាត់បន្ថយស្ត្រេស	test	life	Articles giving advice or explanations on how to manage or reduce stress and its effects on physical or mental health.
-ve-11	ហ៊ុន ម៉ាណែត ទស្សនកិច្ចផ្លូវការ	pilot	politics	Articles about official visits made by Prime Minister Hun Manet to other countries or official visits hosted by him.
+ve-11	កូរ៉េខាងជើង	pilot	world	Articles about North Korea: missile tests, its foreign relations including with Cambodia, or domestic news.
 ve-12	World Cup 2026	pilot	sport	Articles about the 2026 FIFA World Cup: qualification, teams, matches, results or tournament preparations.
-ve-13	តម្លៃ iPhone ថ្មី	pilot	technology	Articles about new iPhone models, including their prices, features or launch.
+ve-13	TikTok	pilot	technology	Articles about the TikTok platform: new features, content policies, bans, fines or legal disputes, and its use in Cambodia.
