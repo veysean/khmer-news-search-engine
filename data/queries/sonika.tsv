@@ -1,0 +1,14 @@
+qid	query	set	category	intent
+so-01	បង្ក្រាបគ្រឿងញៀន	test	national	Articles about police operations against illegal drugs: raids, arrests, seizures or drug trafficking cases
+so-02	ផ្លូវល្បឿនលឿន ភ្នំពេញ ព្រះសីហនុ	test	economy	Articles about the Phnom Penh-Sihanoukville expressway: construction, toll fees, traffic or its economic effects
+so-03	ព្រែកជីកហ្វូណនតេជោ	test	economy	Articles about the Funan Techo canal project: construction, funding, expected benefits or concerns about it
+so-04	ត្រាំ ពន្ធគយ	test	world	Articles about Donald Trump's tariff policy, including US tariffs on Cambodia or other countries and trade negotiations
+so-05	សង្គ្រាម រុស្ស៊ី អ៊ុយក្រែន	test	world	Articles about the war between Russia and Ukraine: fighting, casualties, sanctions or peace talks
+so-06	ជំងឺទឹកនោមផ្អែម	test	health	Articles about diabetes: symptoms, causes, treatment, diet advice or prevention
+so-07	ការបោកប្រាស់តាមអនឡាញ	test	technology	Articles about online scams or fraud: scam schemes, victims, warnings or crackdowns on scam operations
+so-08	ក្លឹបភ្នំពេញក្រោន	test	sport	Articles about Phnom Penh Crown football club: its matches, results, players or league standing
+so-09	តារាចម្រៀងខ្មែរ	test	entertainment	Articles about Cambodian singers: new songs, concerts, awards or their personal news
+so-10	គណបក្សប្រជាជនកម្ពុជា	test	politics	Articles about the Cambodian People's Party (CPP): party meetings, leadership, campaigns or policies
+so-11	ទឹកជំនន់	pilot	national	Articles about floods in Cambodia: affected provinces, damage, evacuations or flood relief
+so-12	បុណ្យអុំទូក	pilot	belief	Articles about the Water Festival: boat races, celebrations, preparations or public holidays
+so-13	កីឡាតេក្វាន់ដូ	pilot	sport	Articles about taekwondo: Cambodian athletes, competitions, medals or training
