@@ -1,0 +1,14 @@
+qid	query	set	category	intent
+si-01	ស៊ីហ្គេម ២០២៣ កម្ពុជា	test	sport	Articles about the 2023 SEA Games hosted by Cambodia: preparations, events, medals or results
+si-02	ហ៊ុន ម៉ាណែត	test	politics	Articles about Prime Minister Hun Manet's activities, speeches, visits or policies
+si-03	តម្លៃប្រេងសាំង	test	economy	Articles about changes in gasoline or diesel fuel prices in Cambodia
+si-04	បញ្ញាសិប្បនិម្មិត AI	test	technology	Articles about artificial intelligence: new AI tools, companies, uses or risks
+si-05	ជំងឺគ្រុនឈាម	test	health	Articles about dengue fever: case numbers, deaths, outbreaks or prevention
+si-06	ព្រាប សុវត្ថិ	test	entertainment	Articles about the singer Preap Sovath: his songs, concerts or personal news
+si-07	ជម្លោះព្រំដែនកម្ពុជា ថៃ	test	world	Articles about the border dispute or clashes between Cambodia and Thailand
+si-08	អាកាសយានដ្ឋានអន្តរជាតិតេជោ	test	economy	Articles about Techo International Airport: construction, opening, flights or investment
+si-09	ទេសចរណ៍ខេត្តសៀមរាប	test	life	Articles about tourism in Siem Reap province: tourist numbers, Angkor visits or travel events
+si-10	ទូរស័ព្ទ iPhone ថ្មី	test	technology	Articles about new iPhone models from Apple: launches, features or prices
+si-11	គុនខ្មែរ	pilot	sport	Articles about Kun Khmer boxing: fights, fighters or tournaments
+si-12	បុណ្យភ្ជុំបិណ្ឌ	pilot	belief	Articles about the Pchum Ben festival: ceremonies, traditions or public holidays
+si-13	ការនាំចេញអង្ករ	pilot	economy	Articles about Cambodian rice exports: volumes, prices or export markets
