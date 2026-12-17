@@ -1,0 +1,69 @@
+{
+  "bm25": {
+    "b": 0.75,
+    "k1": 1.2
+  },
+  "corpus": {
+    "num_docs": 3726,
+    "path": "data/processed/corpus_v1.jsonl",
+    "sha256": "3c559ab01435ef7c571c9beaf438a138271d85506c0a6ed3b6e8d220b5327348"
+  },
+  "generator": "evaluation.pool",
+  "git": {
+    "commit": "7a5bfd6a37dca142780a4c1f2b82968d9d9eb1b9",
+    "diff_sha256": null,
+    "dirty": false,
+    "excluded": [
+      "data/judgments/to_judge",
+      "data/judgments/pool_methods.tsv",
+      "data/judgments/pool_manifest.json"
+    ],
+    "untracked": []
+  },
+  "indexes": {
+    "khmernltk": {
+      "avgdl": 241.122652,
+      "num_docs": 3726,
+      "path": "data/index/khmernltk.json",
+      "sha256": "8f27d2f1c0ad0f617df97760a2171b75c7506f8ad493c1b5ec2d99613eec260d",
+      "vocabulary_size": 37686
+    }
+  },
+  "params": {
+    "judges_per_query": 2,
+    "k": 10,
+    "run_ids": [
+      "boolean_khmernltk",
+      "tfidf_khmernltk",
+      "bm25_khmernltk"
+    ],
+    "seed": 13,
+    "snippet_chars": 300
+  },
+  "pool": {
+    "pairs": 698,
+    "pairs_per_judge": {
+      "gechty": 349,
+      "sivmey": 349,
+      "sonika": 350,
+      "veysean": 348
+    },
+    "queries_per_judge": {
+      "gechty": 20,
+      "sivmey": 20,
+      "sonika": 20,
+      "veysean": 20
+    },
+    "test_queries": 40
+  },
+  "queries": {
+    "files": {
+      "data/queries/gechty.tsv": "1e6341ddd9d1b0a5f49f306e4455545606fd97ed49f6b7ae5621c0dcdd859366",
+      "data/queries/sivmey.tsv": "464b901e2246606eaaa3f773ecc405f7de1aa5dc70135deec4472a93acd49a03",
+      "data/queries/sonika.tsv": "17acd6eb769e93a33709103f83a2accce8525e5631347fa9f673fe6fa541fb1d",
+      "data/queries/veysean.tsv": "28f52f083675cfe883eff4369031ad12f4dd40b8d7dc06025edfba80f2d2ee1d"
+    },
+    "pilot_excluded": 12,
+    "test": 40
+  }
+}
