@@ -1,0 +1,200 @@
+{
+  "bm25_config_at_pool_time": {
+    "b": 0.75,
+    "k1": 1.2
+  },
+  "generator": "evaluation.tune_bm25",
+  "git": {
+    "commit": "5f38952224e03f5c166c407efee09e50fb48c2b1",
+    "diff_sha256": null,
+    "dirty": false,
+    "excluded": [
+      "data/judgments/pilot/to_judge",
+      "data/judgments/pilot/pool_methods.tsv",
+      "data/judgments/pilot/pool_manifest.json"
+    ],
+    "untracked": []
+  },
+  "inputs": {
+    "corpus": {
+      "path": "data/processed/corpus_v1.jsonl",
+      "sha256": "3c559ab01435ef7c571c9beaf438a138271d85506c0a6ed3b6e8d220b5327348"
+    },
+    "grid": {
+      "b": [
+        0.5,
+        0.75,
+        0.9
+      ],
+      "default": [
+        1.2,
+        0.75
+      ],
+      "k": 10,
+      "k1": [
+        0.9,
+        1.2,
+        1.5,
+        2.0
+      ]
+    },
+    "index": {
+      "avgdl": 241.122652,
+      "num_docs": 3726,
+      "path": "data/index/khmernltk.json",
+      "sha256": "8f27d2f1c0ad0f617df97760a2171b75c7506f8ad493c1b5ec2d99613eec260d",
+      "tokenizer": "khmernltk"
+    },
+    "pilot_queries": [
+      {
+        "qid": "ge-11",
+        "query": "រថយន្តអគ្គិសនី",
+        "tokens": [
+          "រថយន្ត",
+          "អគ្គិសនី"
+        ]
+      },
+      {
+        "qid": "ge-12",
+        "query": "រ៉ូបូត",
+        "tokens": [
+          "រ៉ូបូត"
+        ]
+      },
+      {
+        "qid": "ge-13",
+        "query": "បឹងទន្លេសាប",
+        "tokens": [
+          "បឹង",
+          "ទន្លេ",
+          "សាប"
+        ]
+      },
+      {
+        "qid": "si-11",
+        "query": "គុនខ្មែរ",
+        "tokens": [
+          "គុន",
+          "ខ្មែរ"
+        ]
+      },
+      {
+        "qid": "si-12",
+        "query": "បុណ្យភ្ជុំបិណ្ឌ",
+        "tokens": [
+          "បុណ្យ",
+          "ភ្ជុំ",
+          "បិណ្ឌ"
+        ]
+      },
+      {
+        "qid": "si-13",
+        "query": "ការនាំចេញអង្ករ",
+        "tokens": [
+          "ការនាំចេញ",
+          "អង្ករ"
+        ]
+      },
+      {
+        "qid": "so-11",
+        "query": "ទឹកជំនន់",
+        "tokens": [
+          "ទឹក",
+          "ជំនន់"
+        ]
+      },
+      {
+        "qid": "so-12",
+        "query": "បុណ្យអុំទូក",
+        "tokens": [
+          "បុណ្យ",
+          "អុំ",
+          "ទូក"
+        ]
+      },
+      {
+        "qid": "so-13",
+        "query": "កីឡាតេក្វាន់ដូ",
+        "tokens": [
+          "កីឡា",
+          "តេក្វាន់",
+          "ដូ"
+        ]
+      },
+      {
+        "qid": "ve-11",
+        "query": "កូរ៉េខាងជើង",
+        "tokens": [
+          "កូរ៉េ",
+          "ខាងជើង"
+        ]
+      },
+      {
+        "qid": "ve-12",
+        "query": "World Cup 2026",
+        "tokens": [
+          "world",
+          "cup",
+          "2026"
+        ]
+      },
+      {
+        "qid": "ve-13",
+        "query": "TikTok",
+        "tokens": [
+          "tiktok"
+        ]
+      }
+    ]
+  },
+  "params": {
+    "judges_per_query": 2,
+    "k": 10,
+    "run_ids": [
+      "bm25_k1=0.9_b=0.5",
+      "bm25_k1=0.9_b=0.75",
+      "bm25_k1=0.9_b=0.9",
+      "bm25_k1=1.2_b=0.5",
+      "bm25_k1=1.2_b=0.75",
+      "bm25_k1=1.2_b=0.9",
+      "bm25_k1=1.5_b=0.5",
+      "bm25_k1=1.5_b=0.75",
+      "bm25_k1=1.5_b=0.9",
+      "bm25_k1=2.0_b=0.5",
+      "bm25_k1=2.0_b=0.75",
+      "bm25_k1=2.0_b=0.9"
+    ],
+    "seed": 13,
+    "snippet_chars": 300
+  },
+  "pool": {
+    "pairs": 135,
+    "pairs_per_judge": {
+      "gechty": 69,
+      "sivmey": 67,
+      "sonika": 69,
+      "veysean": 65
+    },
+    "pairs_per_query": {
+      "ge-11": 12,
+      "ge-12": 10,
+      "ge-13": 12,
+      "si-11": 12,
+      "si-12": 10,
+      "si-13": 10,
+      "so-11": 11,
+      "so-12": 11,
+      "so-13": 10,
+      "ve-11": 11,
+      "ve-12": 15,
+      "ve-13": 11
+    },
+    "pilot_queries": 12,
+    "queries_per_judge": {
+      "gechty": 6,
+      "sivmey": 6,
+      "sonika": 6,
+      "veysean": 6
+    }
+  }
+}
