@@ -2,7 +2,7 @@
 
     python -m evaluation.tune_bm25 pool [--force]   # blind sheets for the union of all 12 configs' top 10
     python -m evaluation.tune_bm25 merge            # two judges per pair -> adjudication.tsv, pilot_qrels.tsv
-    python -m evaluation.tune_bm25 score [--force]  # nDCG@10 per pilot query and config -> TSV + report
+    python -m evaluation.tune_bm25 score [--force]  # nDCG@10 per pilot query and config -> results TSV
 
 Grid: k1 in {0.9, 1.2, 1.5, 2.0} x b in {0.5, 0.75, 0.9}. k1 and b are applied at query time, so every config
 ranks the same pilot queries, analyzed once with the same tokenizer, against the same index; nothing is rebuilt.
@@ -12,9 +12,9 @@ Files (under data/judgments/pilot/ unless noted):
     pool_methods.tsv        config -> rank -> doc_id (do not open while judging)
     pool_manifest.json      what the pool was built from; `score` refuses to run if those inputs changed
     judge_<member>.tsv      completed sheets: human work, never written by this script
-    adjudication.tsv        pairs the two judges disagree on; a human fills `rel`; decisions survive reruns
+    adjudication.tsv        pairs the two judges disagree on; the team fills `rel`; decisions survive reruns
     ../pilot_qrels.tsv      final labels, written by `merge`; an existing file is never silently overwritten
-    data/runs/bm25_tuning.tsv and docs/analysis/bm25_tuning.md, written by `score`
+    data/runs/bm25_tuning.tsv, written by `score`; summarized in docs/analysis/bm25_tuning.md
 
 Selection: the highest macro-mean nDCG@10 over the pilot queries wins. If the default (1.2, 0.75) ties for the
 best score the default is kept; if several non-default configs tie, no unique winner is reported.
@@ -22,7 +22,6 @@ best score the default is kept; if several non-default configs tie, no unique wi
 
 import argparse
 import csv
-import io
 import json
 import math
 import sys
@@ -32,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from common.jsonl import read_jsonl
-from common.paths import CORPUS_PATH, INDEX_DIR, JUDGMENTS_DIR, QRELS_PATH, QUERIES_DIR, ROOT, RUNS_DIR
+from common.paths import CORPUS_PATH, INDEX_DIR, JUDGMENTS_DIR, QRELS_PATH, QUERIES_DIR, RUNS_DIR
 from evaluation import pool
 from evaluation.files import Qrels, read_qrels, write_qrels
 from evaluation.metrics import ndcg_at_k
@@ -54,7 +53,6 @@ PILOT_DIR = JUDGMENTS_DIR / "pilot"
 PILOT_QRELS_PATH = JUDGMENTS_DIR / "pilot_qrels.tsv"
 ADJUDICATION_NAME = "adjudication.tsv"
 RESULTS_PATH = RUNS_DIR / "bm25_tuning.tsv"
-REPORT_PATH = ROOT / "docs" / "analysis" / "bm25_tuning.md"
 
 ADJUDICATION_FIELDS = [
     "qid",
@@ -127,14 +125,6 @@ def _parse_rel(value: str, where: str) -> int:
     if value not in RELS:
         raise TuneError(f"{where}: rel must be 0, 1 or 2, got {value!r}")
     return int(value)
-
-
-def _tsv_text(fields: Sequence[str], rows: Sequence[Mapping]) -> str:
-    buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=fields, delimiter="\t", lineterminator="\n")
-    w.writeheader()
-    w.writerows(rows)
-    return buf.getvalue()
 
 
 # --- queries, inputs and ranking ----------------------------------------------------------------------------------
@@ -341,10 +331,10 @@ def exact_agreement(pairs: Sequence[tuple[int, int]]) -> float | None:
 def cohen_kappa(pairs: Sequence[tuple[int, int]]) -> float | None:
     """Cohen's kappa = (po - pe) / (1 - pe). None when undefined: no pairs, or pe == 1 (both raters always used
     one and the same category, so chance agreement is already perfect)."""
-    n = len(pairs)
-    if n == 0:
+    po = exact_agreement(pairs)
+    if po is None:
         return None
-    po = sum(a == b for a, b in pairs) / n
+    n = len(pairs)
     first, second = Counter(a for a, _ in pairs), Counter(b for _, b in pairs)
     pe = sum(first[c] * second[c] for c in first.keys() | second.keys()) / (n * n)
     if math.isclose(pe, 1.0):
@@ -449,42 +439,40 @@ class MergeResult:
     qrels_status: str = "not written"  # "written", "unchanged" or "not written"
 
 
-def resolve_labels(pilot_dir: Path) -> tuple[dict, Labels, list[dict], Qrels, list[Pair]]:
-    """Read-only: judgments, agreement, adjudication rows (decisions preserved), final qrels and pending pairs."""
+def resolve_labels(pilot_dir: Path) -> tuple[dict, list[dict], Qrels, list[Pair]]:
+    """Read-only: agreement, adjudication rows (decisions preserved), final qrels and pending pairs."""
     info, labels = collect_judgments(pilot_dir)
     adj_path = Path(pilot_dir) / ADJUDICATION_NAME
     existing = read_adjudication(adj_path) if adj_path.exists() else []
     rows = reconcile_adjudication(disagreement_rows(labels, info), existing)
     qrels, pending = final_qrels(labels, rows)
-    return agreement_stats(labels), labels, rows, qrels, pending
+    return agreement_stats(labels), rows, qrels, pending
 
 
 def merge(pilot_dir: Path = PILOT_DIR, qrels_path: Path = PILOT_QRELS_PATH) -> MergeResult:
     """Write adjudication.tsv (disagreements, decisions kept) and, once nothing is pending, pilot_qrels.tsv.
 
-    Completed judge sheets are only read. An existing pilot_qrels.tsv is left as is when it already holds exactly
-    these labels; if it differs, this refuses to overwrite it. Everything is validated before anything is written.
+    Judge sheets are only read. An existing pilot_qrels.tsv is never overwritten with different labels.
+    Everything is validated before anything is written.
     """
     _check_pilot_dir(pilot_dir)
     _check_pilot_qrels_path(qrels_path)
-    agreement, _, rows, qrels, pending = resolve_labels(pilot_dir)
-
-    result = MergeResult(agreement, len(rows), pending)
-    if not pending and Path(qrels_path).exists():
-        if read_qrels(qrels_path) != qrels:
-            raise TuneError(
-                f"{qrels_path} exists and differs from the merged judgments; refusing to overwrite it. "
-                "Check what changed; delete the file by hand only if the new labels are correct."
-            )
-        result.qrels_status = "unchanged"
+    agreement, rows, qrels, pending = resolve_labels(pilot_dir)
+    qrels_exists = Path(qrels_path).exists()
+    if not pending and qrels_exists and read_qrels(qrels_path) != qrels:
+        raise TuneError(
+            f"{qrels_path} exists and differs from the merged judgments; refusing to overwrite it. "
+            "Check what changed; delete the file by hand only if the new labels are correct."
+        )
 
     adj_path = Path(pilot_dir) / ADJUDICATION_NAME
-    text = _tsv_text(ADJUDICATION_FIELDS, rows)
-    if (rows or adj_path.exists()) and (not adj_path.exists() or adj_path.read_text(encoding="utf-8-sig") != text):
-        adj_path.write_text(text, encoding="utf-8", newline="")
-    if not pending and result.qrels_status != "unchanged":
-        write_qrels(qrels_path, qrels)
-        result.qrels_status = "written"
+    if rows or adj_path.exists():
+        pool._write_tsv(adj_path, ADJUDICATION_FIELDS, rows)
+    result = MergeResult(agreement, len(rows), pending)
+    if not pending:
+        if not qrels_exists:
+            write_qrels(qrels_path, qrels)
+        result.qrels_status = "unchanged" if qrels_exists else "written"
     return result
 
 
@@ -555,154 +543,6 @@ def _num(value: float | None) -> str:
     return "undefined" if value is None else f"{value:.4f}"
 
 
-def render_report(
-    per_query: Mapping[str, Mapping[Config, float]],
-    means: Mapping[Config, float],
-    selection: Selection,
-    agreement: dict,
-    adjudicated: int,
-    qrels: Qrels,
-    rankings: Mapping[str, Mapping[Config, Sequence[str]]],
-    manifest: Mapping,
-) -> str:
-    inputs = manifest["inputs"]
-    qids = sorted(per_query)
-    n = len(qids)
-    grades = Counter(rel for g in qrels.values() for rel in g.values())
-    no_relevant = sorted(q for q in qids if not any(rel >= 1 for rel in qrels[q].values()))
-    union = {q: {d for ids in rankings[q].values() for d in ids} for q in qids}
-    beyond_default = sum(len(union[q] - set(rankings[q][DEFAULT])) for q in qids)
-    pairs = sum(len(u) for u in union.values())
-    git = manifest.get("git", {}) or {}
-
-    def mark(c: Config) -> str:
-        text = f"{means[c]:.4f}"
-        if c in selection.best:
-            text = f"**{text}**"
-        return text + (" †" if c == DEFAULT else "")
-
-    out = [
-        "# BM25 parameter tuning on pilot queries (#31)",
-        "",
-        "> Generated by `python -m evaluation.tune_bm25 score`. Rerun the command instead of editing numbers by hand.",
-        "",
-        "## Setup",
-        "",
-        f"- **Queries:** the {n} pilot queries only ({', '.join(qids)}). No test query or test judgment was used.",
-        f"- **Corpus:** `{inputs['corpus']['path']}` (SHA-256 `{inputs['corpus']['sha256'][:12]}…`).",
-        f"- **Index:** `{inputs['index']['path']}` (SHA-256 `{inputs['index']['sha256'][:12]}…`), "
-        f"{inputs['index']['num_docs']} documents, avgdl {inputs['index']['avgdl']}, tokenizer "
-        f"`{inputs['index']['tokenizer']}`. k1 and b apply at query time, so one index serves every configuration.",
-        f"- **Grid:** k1 ∈ {{{', '.join(map(str, K1_GRID))}}} × b ∈ {{{', '.join(map(str, B_GRID))}}} = "
-        f"{len(CONFIGS)} configurations; default {_fmt(DEFAULT)}.",
-        "- **Metric:** nDCG@10 from `evaluation.metrics.ndcg_at_k` (linear gain on grades 0/1/2; ideal DCG from all "
-        "of the query's judged grades), macro-averaged over the pilot queries.",
-        f"- **Pool:** union of the top 10 of all {len(CONFIGS)} configurations per query: {pairs} pairs, "
-        f"{beyond_default} of them outside the default's top 10. Every pair was judged blind by two members who did "
-        "not write the query; every retrieved document has a final human label (checked before scoring).",
-        f"- **Pool built from commit** `{git.get('commit') or 'unknown'}` (dirty: {git.get('dirty')}).",
-        "",
-        "## Relevance judgments",
-        "",
-        "| | Exact agreement | Cohen's kappa |",
-        "|---|---|---|",
-        f"| Graded (0/1/2) | {_num(agreement['graded']['agreement'])} | {_num(agreement['graded']['kappa'])} |",
-        f"| Binary (rel ≥ 1) | {_num(agreement['binary']['agreement'])} | {_num(agreement['binary']['kappa'])} |",
-        "",
-        f"{agreement['pairs']} pairs judged twice; {adjudicated} disagreement(s) settled by human adjudication. "
-        "Kappa is pooled over all pairs (rater A = alphabetically first judge of the pair); "
-        "it is undefined when chance agreement is 1.",
-        "",
-        f"Final labels: {grades[2]} × 2 (highly relevant), {grades[1]} × 1 (partially), "
-        f"{grades[0]} × 0 (not relevant).",
-    ]
-    if no_relevant:
-        out += [
-            "",
-            f"Queries with no relevant document in the pool: {', '.join(no_relevant)}. Their nDCG@10 is 0 for every "
-            "configuration, which lowers all means equally and does not change the ranking.",
-        ]
-
-    out += [
-        "",
-        "## Mean nDCG@10",
-        "",
-        "Bold: best (ties included). †: default.",
-        "",
-        "| k1 \\ b | " + " | ".join(str(b) for b in B_GRID) + " |",
-        "|---|" + "---|" * len(B_GRID),
-    ]
-    out += [f"| {k1} | " + " | ".join(mark((k1, b)) for b in B_GRID) + " |" for k1 in K1_GRID]
-
-    out += [
-        "",
-        "| Configuration | Mean nDCG@10 | Δ vs default | Queries better / equal / worse than default |",
-        "|---|---|---|---|",
-    ]
-    base = means[DEFAULT]
-    for c in sorted(CONFIGS, key=lambda c: (-means[c], c)):
-        diffs = [per_query[q][c] - per_query[q][DEFAULT] for q in qids]
-        better = sum(d > TIE_TOL for d in diffs)
-        worse = sum(d < -TIE_TOL for d in diffs)
-        out.append(
-            f"| {_fmt(c)}{' (default)' if c == DEFAULT else ''} | {means[c]:.4f} | {means[c] - base:+.4f} "
-            f"| {better} / {n - better - worse} / {worse} |"
-        )
-
-    out += [
-        "",
-        "## Per-query nDCG@10",
-        "",
-        "| qid | " + " | ".join(f"{k1}/{b}" for k1, b in CONFIGS) + " |",
-        "|---|" + "---|" * len(CONFIGS),
-    ]
-    out += [f"| {q} | " + " | ".join(f"{per_query[q][c]:.4f}" for c in CONFIGS) + " |" for q in qids]
-    out += ["", "Columns are k1/b. Machine-readable values: `data/runs/bm25_tuning.tsv`.", "", "## Selection", ""]
-
-    best_list = ", ".join(_fmt(c) for c in selection.best)
-    if selection.status == "default" and len(selection.best) == 1:
-        out.append(f"The default ({_fmt(DEFAULT)}) has the highest mean nDCG@10 ({selection.best_score:.4f}). Keep it.")
-    elif selection.status == "default":
-        out.append(
-            f"The default ({_fmt(DEFAULT)}) ties for the highest mean nDCG@10 ({selection.best_score:.4f}) with: "
-            f"{best_list}. By the agreed rule the default is kept."
-        )
-    elif selection.status == "unique":
-        out.append(
-            f"**Selected: {_fmt(selection.chosen)}**, mean nDCG@10 {selection.best_score:.4f} "
-            f"({selection.best_score - base:+.4f} vs the default's {base:.4f})."
-        )
-    else:
-        out.append(
-            f"**No unique winner.** These non-default configurations tie for the highest mean nDCG@10 "
-            f"({selection.best_score:.4f}): {best_list}. The pilot data cannot separate them, so none is selected "
-            f"by this rule; the default scores {base:.4f}."
-        )
-
-    out += [
-        "",
-        "## Limitations",
-        "",
-        f"- **Few queries.** {n} pilot queries are too few for a significance test to mean much; differences of a few "
-        "hundredths in mean nDCG@10 can come from one or two queries (see the better/equal/worse column).",
-        f"- **Small differences between configurations.** Across all {len(CONFIGS)} configurations only "
-        f"{beyond_default} retrieved documents fall outside the default's top 10, so the configurations mostly "
-        "reorder the same documents.",
-        "- **Tuned and measured on the same queries.** The selected value's score is optimistic; the test queries "
-        "give the unbiased estimate.",
-        "- **One setting.** One tokenizer, one corpus snapshot, a coarse 12-point grid and a pool depth of 10.",
-        "- **Ties.** Scores closer than 1e-12 count as equal; no other margin is applied.",
-        "",
-        "## Follow-up",
-        "",
-        "- If the selected values differ from the default, change `bm25` in `config/preprocessing_config.json` in a "
-        "separate PR, then regenerate the test pool with `python -m evaluation.pool --force` **before any test "
-        "judging starts** (docs/judging_guide.md).",
-        "",
-    ]
-    return "\n".join(out)
-
-
 # --- command line -------------------------------------------------------------------------------------------------
 
 
@@ -731,10 +571,6 @@ def _load_docs(corpus_path: Path) -> dict[str, dict]:
 
 
 def cmd_pool(force: bool, seed: int) -> int:
-    pilot_dir = PILOT_DIR
-    _check_pilot_dir(pilot_dir)
-    queries = pilot_queries(QUERIES_DIR)
-    pool.check_outputs(pool.output_paths(sorted({q["author"] for q in queries}), pilot_dir), pilot_dir, force)
     inputs = load_inputs(QUERIES_DIR, CORPUS_PATH, INDEX_DIR)
     if len(inputs.queries) != EXPECTED_PILOT_QUERIES:
         raise TuneError(f"expected {EXPECTED_PILOT_QUERIES} pilot queries, found {len(inputs.queries)}")
@@ -742,9 +578,9 @@ def cmd_pool(force: bool, seed: int) -> int:
     metadata = {
         "inputs": inputs.fingerprint,
         "bm25_config_at_pool_time": dict(load_config()["bm25"]),
-        "git": pool.git_state(exclude=pool.generated_pathspecs(pilot_dir)),
+        "git": pool.git_state(exclude=pool.generated_pathspecs(PILOT_DIR)),
     }
-    loads = build_pilot_pool(_load_docs(CORPUS_PATH), inputs.queries, rankings, pilot_dir, seed, force, metadata)
+    loads = build_pilot_pool(_load_docs(CORPUS_PATH), inputs.queries, rankings, PILOT_DIR, seed, force, metadata)
     print(f"{len(inputs.queries)} pilot queries x {len(CONFIGS)} BM25 configurations, top {K}")
     for qid in sorted(rankings):
         print(f"  {qid}: {len({d for ids in rankings[qid].values() for d in ids})} pooled documents")
@@ -773,10 +609,8 @@ def cmd_merge() -> int:
 
 
 def cmd_score(force: bool) -> int:
-    targets = [RESULTS_PATH, REPORT_PATH]
-    existing = [p for p in targets if p.exists()]
-    if existing and not force:
-        raise FileExistsError("score output exists (rerun with --force): " + ", ".join(map(str, existing)))
+    if RESULTS_PATH.exists() and not force:
+        raise FileExistsError(f"score output exists (rerun with --force): {RESULTS_PATH}")
     _check_pilot_dir(PILOT_DIR)
     _check_pilot_qrels_path(PILOT_QRELS_PATH)
     manifest_path = PILOT_DIR / pool.POOL_MANIFEST_PATH.name
@@ -789,7 +623,7 @@ def cmd_score(force: bool) -> int:
     if not PILOT_QRELS_PATH.is_file():
         raise TuneError(f"{PILOT_QRELS_PATH} not found; run `merge` first")
     qrels = read_qrels(PILOT_QRELS_PATH)
-    agreement, _, rows, merged, pending = resolve_labels(PILOT_DIR)
+    _, _, merged, pending = resolve_labels(PILOT_DIR)
     if pending or merged != qrels:
         raise TuneError(f"{PILOT_QRELS_PATH.name} does not match the judge sheets and adjudication; rerun `merge`")
     check_qrels_queries(qrels, {q["qid"] for q in inputs.queries})
@@ -799,12 +633,7 @@ def cmd_score(force: bool) -> int:
     per_query = score_grid(rankings, qrels)
     means = macro_means(per_query)
     selection = select_config(means)
-    adjudicated = sum(bool(r["rel"].strip()) for r in rows)
-
-    report = render_report(per_query, means, selection, agreement, adjudicated, qrels, rankings, manifest)
     pool._write_tsv(RESULTS_PATH, RESULT_FIELDS, result_rows(per_query, means))
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text(report, encoding="utf-8", newline="\n")
 
     print(f"mean nDCG@10 over {len(per_query)} pilot queries")
     for c in sorted(CONFIGS, key=lambda c: (-means[c], c)):
@@ -813,7 +642,7 @@ def cmd_score(force: bool) -> int:
         print("no unique winner: " + "; ".join(_fmt(c) for c in selection.best))
     else:
         print(f"selected: {_fmt(selection.chosen)} ({selection.status})")
-    print(f"wrote {RESULTS_PATH} and {REPORT_PATH}")
+    print(f"wrote {RESULTS_PATH}")
     return 0
 
 
@@ -824,8 +653,8 @@ def main(argv: list[str] | None = None) -> int:
     p_pool.add_argument("--seed", type=int, default=pool.SEED)
     p_pool.add_argument("--force", action="store_true", help="overwrite blank sheets, method map and manifest")
     sub.add_parser("merge", help="combine both judges' labels; write adjudication.tsv and pilot_qrels.tsv")
-    p_score = sub.add_parser("score", help="nDCG@10 per configuration; write the results TSV and report")
-    p_score.add_argument("--force", action="store_true", help="overwrite the results TSV and report")
+    p_score = sub.add_parser("score", help="nDCG@10 per configuration; write the results TSV")
+    p_score.add_argument("--force", action="store_true", help="overwrite the results TSV")
     args = parser.parse_args(argv)
     try:
         if args.step == "pool":

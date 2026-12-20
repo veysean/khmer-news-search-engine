@@ -221,7 +221,11 @@ def _pooled(tmp_path):
     return out
 
 
-def _judge_all(out, label=lambda judge, qid, doc: int(doc[1:]) % 3):
+def _label(judge, qid, doc):
+    return int(doc[1:]) % 3
+
+
+def _judge_all(out, label=_label):
     for sheet in sorted((out / "to_judge").glob("*.tsv")):
         rows = _read(sheet)
         for row in rows:
@@ -229,9 +233,12 @@ def _judge_all(out, label=lambda judge, qid, doc: int(doc[1:]) % 3):
         _write(out / f"judge_{sheet.stem}.tsv", rows, pool.SHEET_FIELDS)
 
 
-def _disagree_on(target, judge_name="sonika", rel=0):
+def _disagree_on(target):
+    """Labels as _label, except that sonika gives `target` a different label."""
+    other = 2 if _label(None, *target) == 0 else 0
+
     def label(judge, qid, doc):
-        return rel if (judge == judge_name and (qid, doc) == target) else int(doc[1:]) % 3
+        return other if (judge == "sonika" and (qid, doc) == target) else _label(judge, qid, doc)
 
     return label
 
@@ -256,11 +263,7 @@ def test_merge_full_agreement_writes_qrels(tmp_path):
 def test_merge_flags_disagreements_and_withholds_qrels(tmp_path):
     out = _pooled(tmp_path)
     target = _target(out)
-    if int(target[1][1:]) % 3 == 0:  # make sure sonika's label really differs
-        label = _disagree_on(target, rel=2)
-    else:
-        label = _disagree_on(target, rel=0)
-    _judge_all(out, label)
+    _judge_all(out, _disagree_on(target))
     result = merge(out, tmp_path / "pilot_qrels.tsv")
     assert result.disagreements == 1 and result.pending == [target]
     assert result.qrels_status == "not written" and not (tmp_path / "pilot_qrels.tsv").exists()
@@ -272,8 +275,7 @@ def test_merge_flags_disagreements_and_withholds_qrels(tmp_path):
 def _disagreement_setup(tmp_path):
     out = _pooled(tmp_path)
     target = _target(out)
-    other = 2 if int(target[1][1:]) % 3 == 0 else 0
-    _judge_all(out, _disagree_on(target, rel=other))
+    _judge_all(out, _disagree_on(target))
     merge(out, tmp_path / "pilot_qrels.tsv")
     return out, target
 
@@ -416,20 +418,15 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(tune, "PILOT_DIR", judgments / "pilot")
     monkeypatch.setattr(tune, "PILOT_QRELS_PATH", judgments / "pilot_qrels.tsv")
     monkeypatch.setattr(tune, "RESULTS_PATH", tmp_path / "runs" / "bm25_tuning.tsv")
-    monkeypatch.setattr(tune, "REPORT_PATH", tmp_path / "docs" / "bm25_tuning.md")
     monkeypatch.setattr(tune, "EXPECTED_PILOT_QUERIES", 4)
     monkeypatch.setattr(tune, "analyze", lambda text, tokenizer: text.split())
     monkeypatch.setattr(pool, "git_state", lambda exclude=None: {"commit": "abc", "dirty": False})
     return tmp_path
 
 
-def _label(judge, qid, doc):
-    return int(doc[1:]) % 3
-
-
 def _run_to_qrels(env):
     assert tune.main(["pool"]) == 0
-    _judge_all(env / "judgments" / "pilot", _label)
+    _judge_all(env / "judgments" / "pilot")
     assert tune.main(["merge"]) == 0
 
 
@@ -445,10 +442,6 @@ def test_end_to_end_pool_merge_score(env, capsys):
     rows = _read(env / "runs" / "bm25_tuning.tsv")
     assert len(rows) == 4 * len(CONFIGS) + len(CONFIGS)
     assert {r["qid"] for r in rows} == {"ge-11", "si-11", "so-11", "ve-11", "all"}
-    report = (env / "docs" / "bm25_tuning.md").read_text(encoding="utf-8")
-    for heading in ("## Setup", "## Relevance judgments", "## Mean nDCG@10", "## Per-query nDCG@10", "## Selection"):
-        assert heading in report
-    assert "## Limitations" in report and "ge-01" not in report
     out = capsys.readouterr().out
     assert "selected:" in out or "no unique winner" in out
 
@@ -475,8 +468,7 @@ def test_merge_exits_nonzero_while_adjudication_pending(env, capsys):
     pilot = env / "judgments" / "pilot"
     sheet = _read(pilot / "to_judge" / "sonika.tsv")[0]
     target = (sheet["qid"], sheet["doc_id"])
-    other = 2 if int(target[1][1:]) % 3 == 0 else 0
-    _judge_all(pilot, _disagree_on(target, rel=other))
+    _judge_all(pilot, _disagree_on(target))
     assert tune.main(["merge"]) == 1
     err = capsys.readouterr().err
     assert "still need a human" in err and target[1] in err
