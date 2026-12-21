@@ -1,0 +1,4 @@
+run_id,method,tokenizer,queries,ndcg_at_10,p_at_10,mrr_at_10
+boolean_khmernltk,boolean,khmernltk,40,0.5442,0.5400,0.6887
+tfidf_khmernltk,tfidf,khmernltk,40,0.8724,0.7675,0.9437
+bm25_khmernltk,bm25,khmernltk,40,0.8949,0.7850,0.9812
