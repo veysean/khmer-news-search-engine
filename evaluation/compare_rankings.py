@@ -1,14 +1,12 @@
-
 """Compare TF-IDF and BM25 rankings on the test queries (#32).
 
-    python -m evaluation.compare_rankings
-    python -m evaluation.compare_rankings --k 10 --examples 5
+python -m evaluation.compare_rankings
+python -m evaluation.compare_rankings --k 10 --examples 5
 """
 
 import argparse
 import sys
 from collections.abc import Mapping, Sequence
-from pathlib import Path
 
 from common.paths import QRELS_PATH, RUNS_DIR
 from evaluation.evaluate import load_test_queries, run_path
@@ -88,10 +86,7 @@ def select_examples(
     if count == 1:
         return [ranked[len(ranked) // 2]]
 
-    indices = [
-        round(i * (len(ranked) - 1) / (count - 1))
-        for i in range(count)
-    ]
+    indices = [round(i * (len(ranked) - 1) / (count - 1)) for i in range(count)]
 
     return [ranked[i] for i in indices]
 
@@ -110,9 +105,7 @@ def validate_inputs(
         raise ComparisonError("No test queries found.")
 
     if set(qrels) != qids:
-        raise ComparisonError(
-            "Qrels and test queries do not contain the same query IDs."
-        )
+        raise ComparisonError("Qrels and test queries do not contain the same query IDs.")
 
     for run_id, run in (
         (TFIDF_RUN_ID, tfidf_run),
@@ -121,23 +114,15 @@ def validate_inputs(
         unknown = sorted(set(run) - qids)
 
         if unknown:
-            raise ComparisonError(
-                f"{run_id} contains unknown query IDs: {unknown[:5]}"
-            )
+            raise ComparisonError(f"{run_id} contains unknown query IDs: {unknown[:5]}")
 
         missing = sorted(
-            {
-                f"{qid}/{doc_id}"
-                for qid in qids
-                for doc_id in top_k_docs(run, qid, k)
-                if doc_id not in qrels[qid]
-            }
+            {f"{qid}/{doc_id}" for qid in qids for doc_id in top_k_docs(run, qid, k) if doc_id not in qrels[qid]}
         )
 
         if missing:
             raise ComparisonError(
-                f"{run_id} has {len(missing)} retrieved document(s) "
-                f"without relevance labels: {missing[:5]}"
+                f"{run_id} has {len(missing)} retrieved document(s) without relevance labels: {missing[:5]}"
             )
 
 
@@ -214,9 +199,7 @@ def print_examples(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Compare TF-IDF and BM25 rankings on test queries."
-    )
+    parser = parser = argparse.ArgumentParser(description="Compare TF-IDF and BM25 rankings on test queries.")
     parser.add_argument("--k", type=int, default=K, help="Ranking cutoff.")
     parser.add_argument(
         "--examples",
